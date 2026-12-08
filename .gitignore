@@ -1,0 +1,10 @@
+# Arduino build output
+build/
+
+# Editor / machine-specific settings (COM port, local toolchain paths)
+.vscode/
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

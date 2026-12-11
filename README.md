@@ -12,6 +12,7 @@ Arduino test program for the Samsung **HCS-12SS59T**, a 12-digit, 16-segment gre
 |---|---|
 | ![3D model, front](doc/HCS-12SS59T_v2_preview.png) | ![3D model, back with pins](doc/HCS-12SS59T_v2_back.png) |
 
+- [doc/HCS-12SS59T_v2.stl](doc/HCS-12SS59T_v2.stl): STL, **opens in GitHub's interactive 3D viewer** (no colours)
 - [doc/HCS-12SS59T_v2.step](doc/HCS-12SS59T_v2.step): STEP (AP214), for CAD such as FreeCAD, Fusion or KiCad
 - [doc/HCS-12SS59T_v2_OBJ.zip](doc/HCS-12SS59T_v2_OBJ.zip): OBJ with materials (`.obj` + `.mtl`), for rendering and visualization
 

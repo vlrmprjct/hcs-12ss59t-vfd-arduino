@@ -4,6 +4,17 @@ Arduino test program for the Samsung **HCS-12SS59T**, a 12-digit, 16-segment gre
 
 ![Schematic](doc/schematic.svg)
 
+## 3D Model
+
+3D model of the HCS-12SS59T for enclosure and PCB design, in millimetres. Overall size including pins: 100 × 23.8 × 14.3 mm.
+
+| Front | Back |
+|---|---|
+| ![3D model, front](doc/HCS-12SS59T_v2_preview.png) | ![3D model, back with pins](doc/HCS-12SS59T_v2_back.png) |
+
+- [doc/HCS-12SS59T_v2.step](doc/HCS-12SS59T_v2.step): STEP (AP214), for CAD such as FreeCAD, Fusion or KiCad
+- [doc/HCS-12SS59T_v2_OBJ.zip](doc/HCS-12SS59T_v2_OBJ.zip): OBJ with materials (`.obj` + `.mtl`), for rendering and visualization
+
 ## Hardware
 
 - **Arduino Uno / Nano or Pro Micro, 5 V version only.** The VFD needs HIGH ≥ 3.5 V (0.7 × VDD), so 3.3 V boards need a level shifter (e.g. 74HCT125 at 5 V).

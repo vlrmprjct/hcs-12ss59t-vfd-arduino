@@ -1,5 +1,5 @@
 // TEST PROGRAM FOR THE SAMSUNG HCS-12SS59T ON AN ARDUINO UNO / NANO OR PRO MICRO (5 V).
-// LOOP SEQUENCE: ALL SEGMENTS ON, WELCOME, CHARACTER SET, BRIGHTNESS, SCROLLING TEXT, UPTIME.
+// LOOP SEQUENCE: ALL SEGMENTS ON, WELCOME, CHARACTER SET, SEGMENT MAP, BRIGHTNESS, SCROLLING TEXT, UPTIME.
 // THE SERIAL MONITOR (115200) SHOWS THE CURRENT STEP.
 
 #include <SPI.h>
@@ -7,6 +7,7 @@
 
 // COMMANDS PER DATASHEET, THE LOWER 4 BITS ARE THE ARGUMENT
 constexpr uint8_t CMD_DCRAM  = 0x10;   // WRITE CHARACTERS STARTING AT ADDRESS
+constexpr uint8_t CMD_CGRAM  = 0x20;   // WRITE CUSTOM GLYPHS, CHARACTER CODES 0..15
 constexpr uint8_t CMD_DUTY   = 0x50;   // BRIGHTNESS 0..15
 constexpr uint8_t CMD_DIGITS = 0x60;   // NUMBER OF DIGITS
 constexpr uint8_t CMD_LIGHTS = 0x70;   // 0 NORMAL, 1 ALL OFF, 2 ALL ON
@@ -55,6 +56,23 @@ void vfdPrint(const char* text) {
     vfdBegin();
     vfdByte(CMD_DCRAM | 0);
     for (int i = VFD_DIGITS - 1; i >= 0; i--) vfdByte(charCode(i < (int)len ? text[i] : ' '));
+    vfdEnd();
+}
+
+// WRITES RAW CHARACTER CODES, codes[0] IS THE LEFTMOST DIGIT. CODES 0..15 SHOW THE CUSTOM GLYPHS.
+void vfdWriteCodes(const uint8_t* codes) {
+    vfdBegin();
+    vfdByte(CMD_DCRAM | 0);
+    for (int i = VFD_DIGITS - 1; i >= 0; i--) vfdByte(codes[i]);
+    vfdEnd();
+}
+
+// DEFINES CUSTOM GLYPH 0..15, ONE BIT PER SEGMENT. ASSUMED FORMAT: 2 BYTES, LOW BYTE FIRST.
+void vfdGlyph(uint8_t slot, uint16_t segments) {
+    vfdBegin();
+    vfdByte(CMD_CGRAM | slot);
+    vfdByte(segments & 0xFF);
+    vfdByte(segments >> 8);
     vfdEnd();
 }
 
@@ -115,6 +133,23 @@ void testCharset() {                       // ALL 64 CHARACTERS, 12 PER PAGE
     }
 }
 
+// LIGHTS ONE SEGMENT BIT AT A TIME: LEFT 4 DIGITS SHOW THE GLYPH, RIGHT SIDE THE BIT NUMBER.
+// NOTE WHICH SEGMENT LIGHTS FOR EACH BIT; THIS IS THE MAP FOR CUSTOM GLYPHS.
+void testSegmentMap() {
+    step("segment map");
+    char text[VFD_DIGITS + 1];
+    uint8_t codes[VFD_DIGITS];
+    for (uint8_t bit = 0; bit < 16; bit++) {
+        vfdGlyph(0, 1u << bit);
+        snprintf(text, sizeof text, "     BIT %2u ", bit);   // EXACTLY 12 CHARACTERS
+        for (uint8_t i = 0; i < VFD_DIGITS; i++) codes[i] = i < 4 ? 0 : charCode(text[i]);
+        vfdWriteCodes(codes);
+        Serial.print(F("  bit "));
+        Serial.println(bit);
+        delay(2000);
+    }
+}
+
 void testBrightness() {
     step("brightness");
     char line[VFD_DIGITS + 1];
@@ -164,6 +199,7 @@ void loop() {
     testAllSegments();
     testWelcome();
     testCharset();
+    testSegmentMap();
     testBrightness();
     testScroll("SAMSUNG HCS-12SS59T VFD TEST - 12 DIGITS, 16 SEGMENTS");
     testUptime();
